@@ -17,15 +17,22 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text().splitlines():
+        _key, _sep, _value = _line.partition('=')
+        if _sep and not _key.strip().startswith('#'):
+            os.environ.setdefault(_key.strip(), _value.strip().strip('"\''))
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-1jfl=xr3g441xs0$jrd^5fa%dzi%4aq(w(ggozu$@q7i8-i^eq'
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG') == '1'
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or ('django-insecure-local-dev' if DEBUG else '')
 
 ALLOWED_HOSTS = ["*"]
 # ALLOWED_HOSTS = ["*", ".ngrok-free.dev", "intergovernmental-kym-influentially.ngrok-free.dev",]
@@ -148,6 +155,17 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+}
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'loggers': {
+        'django': {'handlers': ['console'], 'level': 'ERROR'},
+    },
 }
 
 CACHES = {

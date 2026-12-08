@@ -47,6 +47,9 @@ cd ufel
 # Install dependencies
 pip install -r requirements.txt
 
+# Local settings (DJANGO_DEBUG=1); production sets DJANGO_SECRET_KEY and keeps DEBUG off
+cp .env.example .env
+
 # Run migrations
 python manage.py migrate
 
